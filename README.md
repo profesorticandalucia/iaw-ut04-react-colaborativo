@@ -81,4 +81,3 @@ export default function SaludoPersonalizado() {
 ```
 
 Es un **ejemplo parcial**: mantén los campos de identificación originales y adapta la funcionalidad al enunciado real.
-
