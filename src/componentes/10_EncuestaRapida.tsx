@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import MarcoActividad from '../comun/MarcoActividad';
 
 // COMPONENTE 10 - Encuesta rápida
@@ -11,22 +12,55 @@ const ficha = {
   objetivo: "Permitir votar por una de tres herramientas (GitHub, VS Code o React) y mostrar votos acumulados.",
   esperado: "Cada clic suma un voto y muestra los totales; un botón reinicia la encuesta.",
   pista: "Estado de objeto y actualización inmutable.",
-  nombre: '', // TODO: escribe tu nombre
-  apellidos: '', // TODO: escribe tus dos apellidos
-  curso: '', // TODO: por ejemplo, "2.º ASIR"
+  nombre: 'Alejandro',
+  apellidos: 'Carrique Gallego',
+  curso: '2.º ASIR',
 };
 
+const herramientas = ['GitHub', 'VS Code', 'React'] as const;
+
+type Herramienta = (typeof herramientas)[number];
+type Votos = Record<Herramienta, number>;
+
+const votosIniciales: Votos = { GitHub: 0, 'VS Code': 0, React: 0 };
+
 export default function EncuestaRapida() {
-  // TODO 1: Completa los datos de identificación en «ficha».
-  // TODO 2: Implementa aquí el estado y la lógica que necesites.
-  // TODO 3: Sustituye el bloque «pendiente» por tu interfaz funcional.
+  const [votos, setVotos] = useState<Votos>(votosIniciales);
+
+  const total = herramientas.reduce((suma, herramienta) => suma + votos[herramienta], 0);
+
+  // Se crea un objeto nuevo a partir del anterior (actualización inmutable).
+  const votar = (herramienta: Herramienta) => {
+    setVotos((anteriores) => ({ ...anteriores, [herramienta]: anteriores[herramienta] + 1 }));
+  };
+
+  const reiniciar = () => setVotos(votosIniciales);
+
   return (
     <MarcoActividad ficha={ficha}>
-      <div className="pendiente">
-        <span aria-hidden="true">🛠️</span>
-        <p><strong>Funcionalidad pendiente de desarrollar.</strong></p>
-        <p>Tu componente debe cumplir el objetivo descrito arriba y mostrar el resultado esperado.</p>
-      </div>
+      <p>¿Cuál es tu herramienta favorita?</p>
+      <ul>
+        {herramientas.map((herramienta) => {
+          const porcentaje = total === 0 ? 0 : Math.round((votos[herramienta] / total) * 100);
+          return (
+            <li key={herramienta}>
+              <button type="button" onClick={() => votar(herramienta)}>
+                Votar {herramienta}
+              </button>{' '}
+              <strong>{votos[herramienta]}</strong> {votos[herramienta] === 1 ? 'voto' : 'votos'} ({porcentaje} %){' '}
+              <progress
+                value={votos[herramienta]}
+                max={total || 1}
+                aria-label={`Porcentaje de votos de ${herramienta}`}
+              />
+            </li>
+          );
+        })}
+      </ul>
+      <p role="status">Votos totales: <strong>{total}</strong></p>
+      <button type="button" onClick={reiniciar} disabled={total === 0}>
+        Reiniciar encuesta
+      </button>
     </MarcoActividad>
   );
 }
